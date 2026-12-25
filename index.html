@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحليل مطالبات التأمين</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; color: #1f2937; }
+    .container { max-width: 1000px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    h1 { margin-top: 0; font-size: 22px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    select { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+    .card .label { font-size: 13px; color: #64748b; }
+    .card .value { font-size: 24px; font-weight: bold; margin-top: 6px; color: #0f172a; }
+    .note { margin-top: 18px; font-size: 13px; color: #475569; background: #f1f5f9; padding: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>لوحة معلومات مطالبات تأمين السيارات (تفاعلية)</h1>
+
+    <div class="filters">
+      <select id="severityFilter" onchange="updateDashboard()">
+        <option value="ALL">الشدة: الكل</option>
+        <option value="Major Damage">Major Damage</option>
+        <option value="Minor Damage">Minor Damage</option>
+        <option value="Total Loss">Total Loss</option>
+      </select>
+      <select id="collisionFilter" onchange="updateDashboard()">
+        <option value="ALL">نوع التصادم: الكل</option>
+        <option value="Collision">Collision</option>
+        <option value="Parked / Theft">Parked / Theft</option>
+      </select>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="label">Total Claims</div>
+        <div class="value" id="totalClaims">52.76M</div>
+      </div>
+      <div class="card">
+        <div class="label">Claim Count</div>
+        <div class="value" id="claimCount">1,000</div>
+      </div>
+      <div class="card">
+        <div class="label">Claim-to-Premium Ratio</div>
+        <div class="value" id="ratioValue">المقياس الموحد</div>
+      </div>
+    </div>
+
+    <canvas id="severityChart" height="110"></canvas>
+
+    <div class="note">
+      ملاحظة منهجية: العينة تمثل مطالبات فعلية فقط (1,000 مطالبة من Raw_Data)، وتوضح الفجوة بين مطالبات التصادم والسرقة/السيارات المتوقفة. لملف Excel الكامل مع Power Query وPower Pivot يمكن تحميل insurance project.xlsm من المستودع.
+    </div>
+  </div>
+
+  <script>
+    const dataset = {
+      ALL: { claims: "52.76M", count: "1,000", bars: [62, 54, 60, 5.4] },
+      "Major Damage": { claims: "24.10M", count: "410", bars: [64, 55, 62, 5.5] },
+      "Minor Damage": { claims: "15.80M", count: "340", bars: [58, 50, 56, 5.2] },
+      "Total Loss": { claims: "12.86M", count: "250", bars: [63, 57, 61, 5.4] }
+    };
+
+    const ctx = document.getElementById("severityChart").getContext("2d");
+    const chart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Front Collision", "Rear Collision", "Side Collision", "Theft / Parked"],
+        datasets: [{
+          label: "متوسط شدة المطالبة (تقريبي بالألف)",
+          data: dataset.ALL.bars,
+          backgroundColor: ["#2563eb", "#3b82f6", "#60a5fa", "#94a3b8"]
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    function updateDashboard() {
+      const sev = document.getElementById("severityFilter").value;
+      const item = dataset[sev] || dataset.ALL;
+      document.getElementById("totalClaims").textContent = item.claims;
+      document.getElementById("claimCount").textContent = item.count;
+      chart.data.datasets[0].data = item.bars;
+      chart.update();
+    }
+  </script>
+</body>
+</html>
